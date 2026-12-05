@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://gatewayAdminView.title">
+    <data readOnly="true">
+        <collection id="upstreamsDc" class="io.jmix.aibilly.entity.UpstreamProvider">
+            <fetchPlan extends="_base"/>
+            <loader id="upstreamsDl">
+                <query><![CDATA[select e from aibilly_UpstreamProvider e order by e.name]]></query>
+            </loader>
+        </collection>
+        <collection id="routesDc" class="io.jmix.aibilly.entity.ModelRoute">
+            <fetchPlan extends="_base">
+                <property name="upstream" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="routesDl">
+                <query><![CDATA[select e from aibilly_ModelRoute e order by e.exposedModel]]></query>
+            </loader>
+        </collection>
+        <collection id="accessDc" class="io.jmix.aibilly.entity.UpstreamAccess">
+            <fetchPlan extends="_base">
+                <property name="application" fetchPlan="_instance_name"/>
+                <property name="upstream" fetchPlan="_instance_name"/>
+                <property name="route" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="accessDl">
+                <query><![CDATA[select e from aibilly_UpstreamAccess e order by e.upstream.name]]></query>
+            </loader>
+        </collection>
+        <collection id="filterRulesDc" class="io.jmix.aibilly.entity.ContentFilterRule">
+            <fetchPlan extends="_base">
+                <property name="upstream" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="filterRulesDl">
+                <query><![CDATA[select e from aibilly_ContentFilterRule e order by e.code]]></query>
+            </loader>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout classNames="aibilly-view">
+        <span classNames="aibilly-hint" text="msg://gatewayAdminView.hint"/>
+        <h4 text="msg://gatewayAdminView.upstreamsHeader"/>
+        <hbox classNames="buttons-panel">
+            <button id="upstreamsDataGridCreateBtn" action="upstreamsDataGrid.create"/>
+            <button id="upstreamsDataGridEditBtn" action="upstreamsDataGrid.edit"/>
+        </hbox>
+        <dataGrid id="upstreamsDataGrid" width="100%" minHeight="10em" dataContainer="upstreamsDc">
+            <actions>
+                <action id="create" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="edit" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+            </actions>
+            <columns resizable="true">
+                <column property="name"/>
+                <column property="code"/>
+                <column property="baseUrl"/>
+                <column property="apiStyle"/>
+                <column property="active"/>
+                <column property="external"/>
+                <column property="configManaged"/>
+                <column property="monthlyBudget"/>
+            </columns>
+        </dataGrid>
+
+        <h4 text="msg://gatewayAdminView.routesHeader"/>
+        <hbox classNames="buttons-panel">
+            <button id="routesDataGridCreateBtn" action="routesDataGrid.create"/>
+            <button id="routesDataGridEditBtn" action="routesDataGrid.edit"/>
+            <button id="routesDataGridRemoveBtn" action="routesDataGrid.remove"/>
+        </hbox>
+        <dataGrid id="routesDataGrid" width="100%" minHeight="10em" dataContainer="routesDc">
+            <actions>
+                <action id="create" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="edit" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="remove" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="exposedModel"/>
+                <column property="upstream"/>
+                <column property="upstreamModel"/>
+                <column property="active"/>
+                <column property="maxOutputTokens"/>
+                <column property="maxConcurrentRequests"/>
+                <column property="loopGuardEnabled"/>
+            </columns>
+        </dataGrid>
+
+        <h4 text="msg://gatewayAdminView.accessHeader"/>
+        <span classNames="aibilly-hint" text="msg://gatewayAdminView.accessHint"/>
+        <hbox classNames="buttons-panel">
+            <button id="accessDataGridCreateBtn" action="accessDataGrid.create"/>
+            <button id="accessDataGridEditBtn" action="accessDataGrid.edit"/>
+            <button id="accessDataGridRemoveBtn" action="accessDataGrid.remove"/>
+        </hbox>
+        <dataGrid id="accessDataGrid" width="100%" minHeight="10em" dataContainer="accessDc">
+            <actions>
+                <action id="create" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="edit" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="remove" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="username"/>
+                <column property="application"/>
+                <column property="upstream"/>
+                <column property="route"/>
+                <column property="denied"/>
+                <column property="monthlyTokenQuota"/>
+                <column property="monthlyCostQuota"/>
+            </columns>
+        </dataGrid>
+
+        <h4 text="msg://gatewayAdminView.filtersHeader"/>
+        <span classNames="aibilly-hint" text="msg://gatewayAdminView.filtersHint"/>
+        <hbox classNames="buttons-panel">
+            <button id="filterRulesDataGridCreateBtn" action="filterRulesDataGrid.create"/>
+            <button id="filterRulesDataGridEditBtn" action="filterRulesDataGrid.edit"/>
+            <button id="filterRulesDataGridRemoveBtn" action="filterRulesDataGrid.remove"/>
+        </hbox>
+        <dataGrid id="filterRulesDataGrid" width="100%" minHeight="10em" dataContainer="filterRulesDc">
+            <actions>
+                <action id="create" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="edit" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="remove" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="code"/>
+                <column property="name"/>
+                <column property="action"/>
+                <column property="upstream"/>
+                <column property="applyToResponse"/>
+                <column property="active"/>
+            </columns>
+        </dataGrid>
+
+    </layout>
+</view>

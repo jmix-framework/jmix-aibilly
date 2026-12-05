@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://billingSettingsView.title">
+    <data>
+        <instance id="billingSettingsDc" class="io.jmix.aibilly.entity.BillingSettings"/>
+        <collection id="modelPricesDc" class="io.jmix.aibilly.entity.BillingModelPrice">
+            <fetchPlan extends="_base"/>
+            <loader id="modelPricesDl" readOnly="true">
+                <query><![CDATA[select e from aibilly_BillingModelPrice e order by e.model]]></query>
+            </loader>
+        </collection>
+        <collection id="quotaOverridesDc" class="io.jmix.aibilly.entity.ApiQuotaOverride">
+            <fetchPlan extends="_base"/>
+            <loader id="quotaOverridesDl" readOnly="true">
+                <query><![CDATA[select e from aibilly_ApiQuotaOverride e order by e.username]]></query>
+            </loader>
+        </collection>
+        <collection id="applicationsDc" class="io.jmix.aibilly.entity.BillingApplication">
+            <fetchPlan extends="_base"/>
+            <loader id="applicationsDl" readOnly="true">
+                <query><![CDATA[select e from aibilly_BillingApplication e order by e.name]]></query>
+            </loader>
+        </collection>
+        <collection id="applicationTokensDc" class="io.jmix.aibilly.entity.ApiToken">
+            <fetchPlan extends="_base"/>
+            <loader id="applicationTokensDl" readOnly="true">
+                <query><![CDATA[select e from aibilly_ApiToken e where e.application = :container_applicationsDc
+                    order by e.createdDate desc]]></query>
+            </loader>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout classNames="aibilly-view">
+        <h4 text="msg://billingSettingsView.pricesHeader"/>
+        <formLayout id="pricesForm" dataContainer="billingSettingsDc">
+            <textField id="promptPriceField" property="promptPricePerMillion"/>
+            <textField id="completionPriceField" property="completionPricePerMillion"/>
+            <textField id="currencyField" property="currency"/>
+        </formLayout>
+
+        <h4 text="msg://billingSettingsView.quotasHeader"/>
+        <formLayout id="quotasForm" dataContainer="billingSettingsDc">
+            <textField id="defaultUserQuotaField" property="defaultMonthlyTokenQuota"/>
+            <textField id="defaultAppQuotaField" property="defaultApplicationMonthlyTokenQuota"/>
+        </formLayout>
+
+        <h4 text="msg://billingSettingsView.guardsHeader"/>
+        <formLayout id="guardsForm" dataContainer="billingSettingsDc">
+            <textField id="maxOutputTokensField" property="maxOutputTokens"/>
+            <checkbox id="loopGuardEnabledField" property="loopGuardEnabled"/>
+            <textField id="loopGuardTailCharsField" property="loopGuardTailChars"/>
+            <textField id="loopGuardMinRepeatsField" property="loopGuardMinRepeats"/>
+            <textField id="maxConcurrentPerSubjectField" property="maxConcurrentPerSubject"/>
+            <textField id="maxConcurrentPerApplicationField" property="maxConcurrentPerApplication"/>
+            <textField id="maxConcurrentGlobalField" property="maxConcurrentGlobal"/>
+            <textField id="upstreamTimeoutField" property="upstreamTimeoutSeconds"/>
+        </formLayout>
+        <hbox classNames="buttons-panel">
+            <button id="saveSettingsBtn" text="msg://billingSettingsView.save" icon="CHECK" themeNames="primary"/>
+        </hbox>
+
+        <h4 text="msg://billingSettingsView.modelPricesHeader"/>
+        <span classNames="aibilly-hint" text="msg://billingSettingsView.modelPricesHint"/>
+        <hbox classNames="buttons-panel">
+            <button id="createModelPriceBtn" action="modelPricesDataGrid.create"/>
+            <button id="editModelPriceBtn" action="modelPricesDataGrid.edit"/>
+            <button id="removeModelPriceBtn" action="modelPricesDataGrid.remove"/>
+        </hbox>
+        <dataGrid id="modelPricesDataGrid" width="100%" minHeight="8em" dataContainer="modelPricesDc">
+            <actions>
+                <action id="create" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="edit" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="remove" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="model"/>
+                <column property="promptPricePerMillion"/>
+                <column property="completionPricePerMillion"/>
+            </columns>
+        </dataGrid>
+
+        <h4 text="msg://billingSettingsView.overridesHeader"/>
+        <hbox classNames="buttons-panel">
+            <button id="createOverrideBtn" action="quotaOverridesDataGrid.create"/>
+            <button id="editOverrideBtn" action="quotaOverridesDataGrid.edit"/>
+            <button id="removeOverrideBtn" action="quotaOverridesDataGrid.remove"/>
+        </hbox>
+        <dataGrid id="quotaOverridesDataGrid" width="100%" minHeight="8em" dataContainer="quotaOverridesDc">
+            <actions>
+                <action id="create" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="edit" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="remove" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="username"/>
+                <column property="monthlyTokenQuota"/>
+                <column property="note"/>
+                <column property="lastModifiedDate"/>
+            </columns>
+        </dataGrid>
+
+        <h4 text="msg://billingSettingsView.applicationsHeader"/>
+        <span classNames="aibilly-hint" text="msg://billingSettingsView.applicationsHint"/>
+        <hbox classNames="buttons-panel">
+            <button id="createApplicationBtn" action="applicationsDataGrid.create"/>
+            <button id="editApplicationBtn" action="applicationsDataGrid.edit"/>
+            <button id="issueAppTokenBtn" action="applicationsDataGrid.issueToken"/>
+        </hbox>
+        <dataGrid id="applicationsDataGrid" width="100%" minHeight="8em" dataContainer="applicationsDc">
+            <actions>
+                <action id="create" type="list_create">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="edit" type="list_edit">
+                    <properties>
+                        <property name="openMode" value="DIALOG"/>
+                    </properties>
+                </action>
+                <action id="issueToken" type="list_itemTracking" text="msg://billingSettingsView.issueToken" icon="KEY"/>
+            </actions>
+            <columns resizable="true">
+                <column property="name"/>
+                <column property="code"/>
+                <column property="active"/>
+                <column property="responsiblePerson"/>
+                <column property="monthlyTokenQuota"/>
+                <column property="maxConcurrentRequests"/>
+            </columns>
+        </dataGrid>
+        <hbox classNames="buttons-panel">
+            <button id="revokeAppTokenBtn" action="applicationTokensDataGrid.revokeAppToken" themeNames="error"/>
+        </hbox>
+        <dataGrid id="applicationTokensDataGrid" width="100%" minHeight="8em" dataContainer="applicationTokensDc">
+            <actions>
+                <action id="revokeAppToken" type="list_itemTracking" text="msg://billingSettingsView.revoke" icon="BAN"/>
+            </actions>
+            <columns resizable="true">
+                <column property="name"/>
+                <column property="tokenPrefix"/>
+                <column property="revoked"/>
+                <column property="createdDate"/>
+                <column property="lastUsedAt"/>
+                <column property="expiresAt"/>
+            </columns>
+        </dataGrid>
+    </layout>
+</view>

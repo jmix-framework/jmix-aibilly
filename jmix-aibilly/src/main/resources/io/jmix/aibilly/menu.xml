@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<menu-config xmlns="http://jmix.io/schema/flowui/menu">
+
+    <menu id="aibilly" title="msg://io.jmix.aibilly/menu.aibilly">
+        <item view="aibilly_ApiTokenListView"
+              title="msg://io.jmix.aibilly.view.api/apiTokenListView.title"/>
+        <item view="aibilly_ApiUsageView"
+              title="msg://io.jmix.aibilly.view.api/apiUsageView.title"/>
+        <item view="aibilly_BillingAdminView"
+              title="msg://io.jmix.aibilly.view.billing/billingAdminView.title"/>
+        <item view="aibilly_BillingSettingsView"
+              title="msg://io.jmix.aibilly.view.billing/billingSettingsView.title"/>
+        <item view="aibilly_GatewayAdminView"
+              title="msg://io.jmix.aibilly.view.billing/gatewayAdminView.title"/>
+    </menu>
+
+</menu-config>

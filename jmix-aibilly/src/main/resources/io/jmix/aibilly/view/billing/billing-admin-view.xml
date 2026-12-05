@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://billingAdminView.title">
+    <data>
+        <collection id="subjectUsageDc" class="io.jmix.aibilly.service.model.BillingSubjectUsage">
+            <loader id="subjectUsageDl" readOnly="true"/>
+        </collection>
+        <collection id="endUserUsageDc" class="io.jmix.aibilly.service.model.BillingEndUserUsage">
+            <loader id="endUserUsageDl" readOnly="true"/>
+        </collection>
+        <collection id="apiTokensDc" class="io.jmix.aibilly.entity.ApiToken">
+            <fetchPlan extends="_base">
+                <property name="application" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader id="apiTokensDl" readOnly="true">
+                <query><![CDATA[select e from aibilly_ApiToken e order by e.createdDate desc]]></query>
+            </loader>
+        </collection>
+        <collection id="personalTokenGrantsDc" class="io.jmix.aibilly.entity.PersonalTokenGrant">
+            <loader id="personalTokenGrantsDl" readOnly="true"/>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout classNames="aibilly-view">
+        <span classNames="aibilly-hint" text="msg://billingAdminView.settingsHint"/>
+        <hbox id="filterPanel" classNames="aibilly-period-panel" alignItems="END">
+            <select id="monthField" label="msg://billingAdminView.month"/>
+            <select id="subjectTypeField" label="msg://billingAdminView.subjectType"
+                    itemsEnum="io.jmix.aibilly.service.model.BillingSubjectType"
+                    emptySelectionAllowed="true" emptySelectionCaption="msg://billingAdminView.allSubjects"/>
+            <textField id="searchField" label="msg://billingAdminView.search" clearButtonVisible="true"
+                       valueChangeMode="LAZY"/>
+        </hbox>
+
+        <h4 text="msg://billingAdminView.usageHeader"/>
+        <dataGrid id="subjectUsageDataGrid" width="100%" minHeight="16em" dataContainer="subjectUsageDc">
+            <columns resizable="true">
+                <column property="subjectType"/>
+                <column property="subject"/>
+                <column property="subjectCode"/>
+                <column property="requests"/>
+                <column property="promptTokens"/>
+                <column property="completionTokens"/>
+                <column property="totalTokens"/>
+                <column property="quota"/>
+                <column property="cost"/>
+            </columns>
+        </dataGrid>
+
+        <h4 text="msg://billingAdminView.endUsersHeader"/>
+        <span classNames="aibilly-hint" text="msg://billingAdminView.endUsersHint"/>
+        <dataGrid id="endUserUsageDataGrid" width="100%" minHeight="10em" dataContainer="endUserUsageDc">
+            <columns resizable="true">
+                <column property="endUser"/>
+                <column property="requests"/>
+                <column property="promptTokens"/>
+                <column property="completionTokens"/>
+                <column property="totalTokens"/>
+                <column property="cost"/>
+            </columns>
+        </dataGrid>
+
+        <h4 text="msg://billingAdminView.tokensHeader"/>
+        <hbox classNames="buttons-panel">
+            <button id="revokeTokenBtn" action="apiTokensDataGrid.revokeToken" themeNames="error"/>
+        </hbox>
+        <dataGrid id="apiTokensDataGrid" width="100%" minHeight="14em" dataContainer="apiTokensDc">
+            <actions>
+                <action id="revokeToken" type="list_itemTracking" text="msg://billingAdminView.revoke" icon="BAN"/>
+            </actions>
+            <columns resizable="true">
+                <column property="username"/>
+                <column property="application"/>
+                <column property="name"/>
+                <column property="tokenPrefix"/>
+                <column property="revoked"/>
+                <column property="createdDate"/>
+                <column property="lastUsedAt"/>
+                <column property="expiresAt"/>
+            </columns>
+        </dataGrid>
+
+        <h4 text="msg://billingAdminView.grantsHeader"/>
+        <span classNames="aibilly-hint" text="msg://billingAdminView.grantsHint"/>
+        <hbox classNames="buttons-panel">
+            <button id="grantBtn" text="msg://billingAdminView.grant" icon="PLUS" themeNames="primary"/>
+            <button id="withdrawGrantBtn" action="personalTokenGrantsDataGrid.withdrawGrant" themeNames="error"/>
+        </hbox>
+        <dataGrid id="personalTokenGrantsDataGrid" width="100%" minHeight="12em" dataContainer="personalTokenGrantsDc">
+            <actions>
+                <action id="withdrawGrant" type="list_itemTracking" text="msg://billingAdminView.withdraw" icon="BAN"/>
+            </actions>
+            <columns resizable="true">
+                <column key="user" header="msg://billingAdminView.grantUser"/>
+                <column property="source"/>
+                <column property="note"/>
+                <column property="createdDate"/>
+                <column property="createdBy"/>
+            </columns>
+        </dataGrid>
+    </layout>
+</view>

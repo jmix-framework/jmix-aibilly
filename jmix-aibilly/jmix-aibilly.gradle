@@ -1,0 +1,44 @@
+base {
+    archivesName = 'jmix-aibilly'
+}
+
+description = 'jmix-aibilly: OpenAI/Anthropic-compatible metering LLM gateway for Jmix applications ' +
+        '(API tokens, quotas, pricing, usage ledger, upstream routing, content filter, metrics)'
+
+dependencies {
+    api 'io.jmix.core:jmix-core-starter'
+    api 'io.jmix.data:jmix-eclipselink-starter'
+    api 'io.jmix.security:jmix-security-starter'
+    api 'io.jmix.security:jmix-security-flowui'
+    api 'io.jmix.flowui:jmix-flowui-starter'
+    api 'io.jmix.appsettings:jmix-appsettings-starter'
+    implementation 'io.jmix.flowui:jmix-flowui-themes'
+
+    // The proxy: an async servlet relaying to the upstream with a non-blocking WebClient.
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework:spring-webflux'
+    implementation 'io.projectreactor.netty:reactor-netty-http'
+    implementation 'org.springframework.boot:spring-boot-webclient'
+    // Meters; exported only if the host application adds a registry (e.g. Prometheus via actuator).
+    implementation 'io.micrometer:micrometer-core'
+
+    testImplementation('org.springframework.boot:spring-boot-starter-test') {
+        exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
+    }
+    testImplementation 'io.jmix.flowui:jmix-flowui-test-assist'
+    testImplementation 'org.springframework.security:spring-security-test'
+
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'org.hsqldb:hsqldb'
+}
+
+configurations.implementation {
+    exclude group: 'com.vaadin', module: 'hilla'
+    exclude group: 'com.vaadin', module: 'hilla-dev'
+    exclude group: 'com.vaadin', module: 'copilot'
+}
+
+test {
+    useJUnitPlatform()
+    maxHeapSize = '2g'
+}

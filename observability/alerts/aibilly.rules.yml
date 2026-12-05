@@ -1,0 +1,116 @@
+# Prometheus alerting rules for the jmix-aibilly LLM gateway.
+#
+# Load into Prometheus with `rule_files: [aibilly.rules.yml]`. The metrics are the add-on's
+# Micrometer meters (prefix `aibilly.`), exposed by the host application, e.g. at
+# /actuator/prometheus with micrometer-registry-prometheus; see the README for every metric and
+# its labels.
+#
+# Thresholds are starting points — tune `for:` and the numbers to the deployment's traffic.
+groups:
+  - name: aibilly
+    rules:
+      # --- upstream health ---------------------------------------------------------------
+      - alert: AibillyUpstreamDown
+        # Every request to an upstream failed (connect error / timeout / 5xx) for 5 minutes.
+        expr: |
+          sum by (upstream) (rate(aibilly_upstream_errors_total[5m])) > 0
+          and on (upstream)
+          sum by (upstream) (rate(aibilly_requests_total{status!~"5..|499"}[5m])) == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "LLM upstream {{ $labels.upstream }} is down"
+          description: "All requests to upstream {{ $labels.upstream }} failed for 5 minutes."
+
+      - alert: AibillyUpstreamErrorRate
+        expr: |
+          sum by (upstream) (rate(aibilly_upstream_errors_total[10m]))
+            / clamp_min(sum by (upstream) (rate(aibilly_requests_total[10m])), 1e-9) > 0.2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "LLM upstream {{ $labels.upstream }} error rate above 20%"
+          description: "{{ $value | humanizePercentage }} of requests to {{ $labels.upstream }} fail (errors, timeouts, 5xx)."
+
+      - alert: AibillyUpstreamTimeouts
+        expr: sum by (upstream) (increase(aibilly_upstream_errors_total{kind="timeout"}[15m])) >= 3
+        labels:
+          severity: warning
+        annotations:
+          summary: "LLM upstream {{ $labels.upstream }} times out"
+          description: "{{ $value }} upstream idle timeouts in 15 minutes."
+
+      # --- budgets ------------------------------------------------------------------------
+      - alert: AibillyBudget80
+        expr: aibilly_budget_utilization >= 0.8 and aibilly_budget_utilization < 1
+        labels:
+          severity: warning
+        annotations:
+          summary: "LLM upstream {{ $labels.upstream }} used 80% of its monthly budget"
+          description: "Month-to-date cost is {{ $value | humanizePercentage }} of the budget."
+
+      - alert: AibillyBudgetExhausted
+        expr: aibilly_budget_utilization >= 1
+        labels:
+          severity: critical
+        annotations:
+          summary: "LLM upstream {{ $labels.upstream }} budget exhausted — answering 429 to everyone"
+          description: "Raise the budget on the API gateway screen or wait for the next month."
+
+      # --- quotas, filters, loops -----------------------------------------------------------
+      - alert: AibillyQuotaRejectionSpike
+        expr: sum by (upstream, kind) (increase(aibilly_quota_rejections_total[15m])) > 20
+        labels:
+          severity: warning
+        annotations:
+          summary: "Spike of quota rejections ({{ $labels.kind }}) on {{ $labels.upstream }}"
+          description: "{{ $value }} requests refused by quota/budget in 15 minutes."
+
+      - alert: AibillyContentFilterBlockSpike
+        expr: sum by (upstream, rule) (increase(aibilly_content_filter_hits_total{action="block"}[15m])) > 5
+        labels:
+          severity: warning
+        annotations:
+          summary: "Content filter rule {{ $labels.rule }} blocked many requests to {{ $labels.upstream }}"
+          description: "{{ $value }} blocked requests in 15 minutes — a leaking client or a too broad rule."
+
+      - alert: AibillyLoopAborts
+        expr: sum by (upstream, route) (increase(aibilly_loop_aborts_total[30m])) >= 3
+        labels:
+          severity: warning
+        annotations:
+          summary: "Model {{ $labels.route }} on {{ $labels.upstream }} keeps looping"
+          description: "{{ $value }} streamed answers were cut off as loops in 30 minutes."
+
+      - alert: AibillyConcurrencyRejections
+        expr: sum by (scope) (increase(aibilly_concurrency_rejections_total[15m])) > 50
+        labels:
+          severity: info
+        annotations:
+          summary: "Many requests refused by the {{ $labels.scope }} concurrency limit"
+          description: "{{ $value }} in 15 minutes — consider raising the limit or adding capacity."
+
+      # --- latency ---------------------------------------------------------------------------
+      - alert: AibillyHighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum by (upstream, le) (rate(aibilly_request_duration_seconds_bucket{streamed="false"}[15m]))) > 300
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 latency of non-streamed requests to {{ $labels.upstream }} above 5 minutes"
+          description: "p95 = {{ $value | humanizeDuration }}."
+
+      - alert: AibillyHighTimeToFirstTokenP95
+        expr: |
+          histogram_quantile(0.95,
+            sum by (upstream, le) (rate(aibilly_time_to_first_token_seconds_bucket[15m]))) > 180
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 time to first token on {{ $labels.upstream }} above 3 minutes"
+          description: "p95 = {{ $value | humanizeDuration }}."

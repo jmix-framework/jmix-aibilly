@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Master changelog of the jmix-aibilly add-on. Include it from the host application's root
+  changelog: <include file="/io/jmix/aibilly/liquibase/changelog.xml"/>
+-->
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <property name="uuid.type" dbms="oracle" value="varchar2(32)"/>
+    <property name="uuid.type" dbms="mariadb" value="char(36)"/>
+    <property name="uuid.type" dbms="postgresql, mysql, mssql, hsqldb, h2" value="uuid"/>
+
+    <property name="offsetDateTime.type" dbms="postgresql" value="timestamp with time zone"/>
+    <property name="offsetDateTime.type" dbms="oracle" value="timestamp with time zone"/>
+    <property name="offsetDateTime.type" dbms="mysql" value="DATETIME"/>
+    <property name="offsetDateTime.type" dbms="mssql" value="datetimeoffset"/>
+    <property name="offsetDateTime.type" dbms="mariadb" value="DATETIME"/>
+    <property name="offsetDateTime.type" dbms="hsqldb" value="timestamp with time zone"/>
+    <property name="offsetDateTime.type" dbms="h2" value="timestamp with time zone"/>
+
+    <include file="/io/jmix/aibilly/liquibase/changelog/001-aibilly-init.xml"/>
+
+</databaseChangeLog>

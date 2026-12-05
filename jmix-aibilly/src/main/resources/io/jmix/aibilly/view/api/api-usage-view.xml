@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://apiUsageView.title">
+    <data readOnly="true">
+        <collection id="dailyDc" class="io.jmix.aibilly.service.model.BillingDailyUsage">
+            <loader id="dailyDl" readOnly="true"/>
+        </collection>
+        <collection id="tokenUsageDc" class="io.jmix.aibilly.service.model.BillingTokenUsage">
+            <loader id="tokenUsageDl" readOnly="true"/>
+        </collection>
+    </data>
+    <layout classNames="aibilly-view">
+        <hbox id="periodPanel" classNames="aibilly-period-panel" alignItems="END">
+            <select id="monthField" label="msg://apiUsageView.month"/>
+        </hbox>
+
+        <hbox id="summaryPanel" classNames="aibilly-summary" width="100%">
+            <vbox classNames="aibilly-tile">
+                <span id="promptValue" classNames="aibilly-tile-value"/>
+                <span classNames="aibilly-tile-caption" text="msg://apiUsageView.tile.prompt"/>
+            </vbox>
+            <vbox classNames="aibilly-tile">
+                <span id="completionValue" classNames="aibilly-tile-value"/>
+                <span classNames="aibilly-tile-caption" text="msg://apiUsageView.tile.completion"/>
+            </vbox>
+            <vbox classNames="aibilly-tile">
+                <span id="totalValue" classNames="aibilly-tile-value"/>
+                <span classNames="aibilly-tile-caption" text="msg://apiUsageView.tile.total"/>
+            </vbox>
+            <vbox classNames="aibilly-tile">
+                <span id="quotaValue" classNames="aibilly-tile-value"/>
+                <span classNames="aibilly-tile-caption" text="msg://apiUsageView.tile.quota"/>
+            </vbox>
+            <vbox classNames="aibilly-tile">
+                <span id="remainingValue" classNames="aibilly-tile-value"/>
+                <span classNames="aibilly-tile-caption" text="msg://apiUsageView.tile.remaining"/>
+            </vbox>
+            <vbox classNames="aibilly-tile">
+                <span id="costValue" classNames="aibilly-tile-value"/>
+                <span classNames="aibilly-tile-caption" text="msg://apiUsageView.tile.cost"/>
+            </vbox>
+        </hbox>
+        <span id="costHint" classNames="aibilly-hint" text="msg://apiUsageView.costHint"/>
+
+        <h4 text="msg://apiUsageView.chart.title"/>
+        <dataGrid id="dailyDataGrid" width="100%" minHeight="12em" dataContainer="dailyDc">
+            <columns resizable="true">
+                <column property="day"/>
+                <column property="promptTokens"/>
+                <column property="completionTokens"/>
+            </columns>
+        </dataGrid>
+
+        <h4 text="msg://apiUsageView.byToken"/>
+        <dataGrid id="tokenUsageDataGrid" width="100%" minHeight="12em" dataContainer="tokenUsageDc">
+            <columns resizable="true">
+                <column property="tokenName"/>
+                <column property="tokenPrefix"/>
+                <column property="requests"/>
+                <column property="promptTokens"/>
+                <column property="completionTokens"/>
+                <column property="totalTokens"/>
+                <column property="cost"/>
+            </columns>
+        </dataGrid>
+    </layout>
+</view>

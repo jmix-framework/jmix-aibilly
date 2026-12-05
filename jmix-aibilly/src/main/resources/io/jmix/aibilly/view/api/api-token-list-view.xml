@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://apiTokenListView.title"
+      focusComponent="apiTokensDataGrid">
+    <data>
+        <collection id="apiTokensDc" class="io.jmix.aibilly.entity.ApiToken">
+            <fetchPlan extends="_base"/>
+            <loader id="apiTokensDl" readOnly="true"/>
+        </collection>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <layout classNames="aibilly-view">
+        <span id="disabledNotice" classNames="aibilly-notice" visible="false"
+              text="msg://apiTokenListView.disabled"/>
+        <vbox id="connectPanel" classNames="aibilly-connect" padding="false" spacing="false" width="100%">
+            <span classNames="aibilly-connect-title" text="msg://apiTokenListView.connect.title"/>
+            <span classNames="aibilly-connect-hint" text="msg://apiTokenListView.connect.hint"/>
+            <hbox alignItems="BASELINE" width="100%">
+                <textField id="baseUrlField" label="msg://apiTokenListView.baseUrl" readOnly="true" width="100%"/>
+                <button id="copyBaseUrlBtn" icon="COPY" themeNames="tertiary icon"
+                        title="msg://apiTokenListView.copy"/>
+            </hbox>
+            <pre id="usageSnippet" classNames="aibilly-snippet"/>
+        </vbox>
+        <hbox id="buttonsPanel" classNames="buttons-panel">
+            <button id="createTokenBtn" text="msg://apiTokenListView.create" icon="PLUS" themeNames="primary"/>
+            <button id="revokeBtn" action="apiTokensDataGrid.revoke" themeNames="error"/>
+        </hbox>
+        <dataGrid id="apiTokensDataGrid" width="100%" minHeight="16em" dataContainer="apiTokensDc">
+            <actions>
+                <action id="revoke" type="list_itemTracking" text="msg://apiTokenListView.revoke" icon="BAN"/>
+            </actions>
+            <columns resizable="true">
+                <column property="name"/>
+                <column property="tokenPrefix"/>
+                <column key="status" header="msg://apiTokenListView.status"/>
+                <column property="createdDate"/>
+                <column property="lastUsedAt"/>
+                <column property="expiresAt"/>
+            </columns>
+        </dataGrid>
+    </layout>
+</view>

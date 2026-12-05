@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://contentFilterRuleDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="contentFilterRuleDc" class="io.jmix.aibilly.entity.ContentFilterRule">
+            <fetchPlan extends="_base">
+                <property name="upstream" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="contentFilterRuleDl"/>
+        </instance>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <layout>
+        <formLayout id="form" dataContainer="contentFilterRuleDc">
+            <textField id="codeField" property="code"/>
+            <textField id="nameField" property="name"/>
+            <textArea id="patternField" property="pattern"/>
+            <select id="actionField" property="action"/>
+            <textField id="placeholderField" property="placeholder"/>
+            <entityComboBox id="upstreamField" property="upstream">
+                <itemsQuery class="io.jmix.aibilly.entity.UpstreamProvider" searchStringFormat="(?i)%${inputString}%" escapeValueForLike="true">
+                    <query><![CDATA[select e from aibilly_UpstreamProvider e where lower(e.name) like lower(:searchString) escape '\' order by e.name]]></query>
+                </itemsQuery>
+            </entityComboBox>
+            <checkbox id="applyToResponseField" property="applyToResponse"/>
+            <checkbox id="activeField" property="active"/>
+        </formLayout>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://upstreamAccessDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="upstreamAccessDc" class="io.jmix.aibilly.entity.UpstreamAccess">
+            <fetchPlan extends="_base">
+                <property name="application" fetchPlan="_instance_name"/>
+                <property name="upstream" fetchPlan="_instance_name"/>
+                <property name="route" fetchPlan="_instance_name"/>
+            </fetchPlan>
+            <loader id="upstreamAccessDl"/>
+        </instance>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <layout>
+        <formLayout id="form" dataContainer="upstreamAccessDc">
+            <textField id="usernameField" property="username"/>
+            <entityComboBox id="applicationField" property="application">
+                <itemsQuery class="io.jmix.aibilly.entity.BillingApplication" searchStringFormat="(?i)%${inputString}%" escapeValueForLike="true">
+                    <query><![CDATA[select e from aibilly_BillingApplication e where lower(e.name) like lower(:searchString) escape '\' order by e.name]]></query>
+                </itemsQuery>
+            </entityComboBox>
+            <entityComboBox id="upstreamField" property="upstream">
+                <itemsQuery class="io.jmix.aibilly.entity.UpstreamProvider" searchStringFormat="(?i)%${inputString}%" escapeValueForLike="true">
+                    <query><![CDATA[select e from aibilly_UpstreamProvider e where lower(e.name) like lower(:searchString) escape '\' order by e.name]]></query>
+                </itemsQuery>
+            </entityComboBox>
+            <entityComboBox id="routeField" property="route">
+                <itemsQuery class="io.jmix.aibilly.entity.ModelRoute" searchStringFormat="(?i)%${inputString}%" escapeValueForLike="true">
+                    <query><![CDATA[select e from aibilly_ModelRoute e where lower(e.exposedModel) like lower(:searchString) escape '\' order by e.exposedModel]]></query>
+                </itemsQuery>
+            </entityComboBox>
+            <checkbox id="deniedField" property="denied"/>
+            <textField id="monthlyTokenQuotaField" property="monthlyTokenQuota"/>
+            <textField id="monthlyCostQuotaField" property="monthlyCostQuota"/>
+            <textArea id="noteField" property="note"/>
+        </formLayout>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      jmix-aibilly schema: billing applications, upstream providers and model routes, API tokens
+      (hash only), the usage ledger (one row per metered request, no content), per-user quota
+      overrides, per-model prices, upstream access rows, content filter rules, the runtime
+      settings (jmix-appsettings single row) and personal-token grants.
+    -->
+
+    <changeSet id="aibilly-1" author="jmix-aibilly">
+        <createTable tableName="AIBILLY_BILLING_APPLICATION">
+            <column name="ID" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NAME" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CODE" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIPTION" type="varchar(1000)"/>
+            <column name="RESPONSIBLE_PERSON" type="varchar(255)"/>
+            <column name="ACTIVE" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MONTHLY_TOKEN_QUOTA" type="bigint"/>
+            <column name="MAX_CONCURRENT_REQUESTS" type="int"/>
+            <column name="CREATED_DATE" type="${offsetDateTime.type}"/>
+            <column name="LAST_MODIFIED_DATE" type="${offsetDateTime.type}"/>
+            <column name="LAST_MODIFIED_BY" type="varchar(255)"/>
+        </createTable>
+        <createIndex indexName="IDX_AIBILLY_BILLING_APPLICATION_CODE" tableName="AIBILLY_BILLING_APPLICATION" unique="true">
+            <column name="CODE"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="aibilly-2" author="jmix-aibilly">
+        <createTable tableName="AIBILLY_UPSTREAM_PROVIDER">
+            <column name="ID" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NAME" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CODE" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="BASE_URL" type="varchar(500)"/>
+            <column name="API_STYLE" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AUTH_SCHEME" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="AUTH_HEADER_NAME" type="varchar(100)"/>
+            <column name="SECRET_CIPHERTEXT" type="varchar(2000)"/>
+            <column name="CONFIG_MANAGED" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TIMEOUT_SECONDS" type="int"/>
+            <column name="ACTIVE" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="IS_EXTERNAL" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CONTENT_FILTER_ENABLED" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="RESPONSE_FILTER_ENABLED" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PROMPT_PRICE_PER_MILLION" type="decimal(19,6)"/>
+            <column name="COMPLETION_PRICE_PER_MILLION" type="decimal(19,6)"/>
+            <column name="MONTHLY_BUDGET" type="decimal(19,6)"/>
+        </createTable>
+        <createIndex indexName="IDX_AIBILLY_UPSTREAM_PROVIDER_CODE" tableName="AIBILLY_UPSTREAM_PROVIDER" unique="true">
+            <column name="CODE"/>
+        </createIndex>
+        <createTable tableName="AIBILLY_MODEL_ROUTE">
+            <column name="ID" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="EXPOSED_MODEL" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UPSTREAM_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UPSTREAM_MODEL" type="varchar(255)"/>
+            <column name="ACTIVE" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DESCRIPTION" type="varchar(500)"/>
+            <column name="MAX_OUTPUT_TOKENS" type="bigint"/>
+            <column name="MAX_CONCURRENT_REQUESTS" type="int"/>
+            <column name="LOOP_GUARD_ENABLED" type="boolean"/>
+        </createTable>
+        <createIndex indexName="IDX_AIBILLY_MODEL_ROUTE_EXPOSED_MODEL" tableName="AIBILLY_MODEL_ROUTE" unique="true">
+            <column name="EXPOSED_MODEL"/>
+        </createIndex>
+        <createIndex indexName="IDX_AIBILLY_MODEL_ROUTE_UPSTREAM" tableName="AIBILLY_MODEL_ROUTE">
+            <column name="UPSTREAM_ID"/>
+        </createIndex>
+        <addForeignKeyConstraint baseTableName="AIBILLY_MODEL_ROUTE" baseColumnNames="UPSTREAM_ID"
+                                 constraintName="FK_AIBILLY_MODEL_ROUTE_ON_UPSTREAM"
+                                 referencedTableName="AIBILLY_UPSTREAM_PROVIDER" referencedColumnNames="ID"/>
+    </changeSet>
+
+    <changeSet id="aibilly-3" author="jmix-aibilly">
+        <createTable tableName="AIBILLY_API_TOKEN">
+            <column name="ID" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="USERNAME" type="varchar(255)"/>
+            <column name="APPLICATION_ID" type="${uuid.type}"/>
+            <column name="NAME" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TOKEN_PREFIX" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TOKEN_HASH" type="varchar(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CREATED_DATE" type="${offsetDateTime.type}"/>
+            <column name="LAST_USED_AT" type="${offsetDateTime.type}"/>
+            <column name="EXPIRES_AT" type="${offsetDateTime.type}"/>
+            <column name="REVOKED" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="REVOKED_AT" type="${offsetDateTime.type}"/>
+        </createTable>
+        <createIndex indexName="IDX_AIBILLY_API_TOKEN_USERNAME" tableName="AIBILLY_API_TOKEN">
+            <column name="USERNAME"/>
+        </createIndex>
+        <createIndex indexName="IDX_AIBILLY_API_TOKEN_TOKEN_HASH" tableName="AIBILLY_API_TOKEN" unique="true">
+            <column name="TOKEN_HASH"/>
+        </createIndex>
+        <createIndex indexName="IDX_AIBILLY_API_TOKEN_APPLICATION" tableName="AIBILLY_API_TOKEN">
+            <column name="APPLICATION_ID"/>
+        </createIndex>
+        <addForeignKeyConstraint baseTableName="AIBILLY_API_TOKEN" baseColumnNames="APPLICATION_ID"
+                                 constraintName="FK_AIBILLY_API_TOKEN_ON_APPLICATION"
+                                 referencedTableName="AIBILLY_BILLING_APPLICATION" referencedColumnNames="ID"/>
+    </changeSet>
+
+    <changeSet id="aibilly-4" author="jmix-aibilly">
+        <createTable tableName="AIBILLY_API_USAGE_RECORD">
+            <column name="ID" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TOKEN_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="USERNAME" type="varchar(255)"/>
+            <column name="APPLICATION_ID" type="${uuid.type}"/>
+            <column name="END_USER" type="varchar(255)"/>
+            <column name="UPSTREAM_ID" type="${uuid.type}"/>
+            <column name="COST" type="decimal(19,6)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CONTENT_FILTER_HITS" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="REQUESTED_AT" type="${offsetDateTime.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MODEL" type="varchar(255)"/>
+            <column name="ENDPOINT" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PROMPT_TOKENS" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="COMPLETION_TOKENS" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="USAGE_REPORTED" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="STATUS_CODE" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="DURATION_MS" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="STREAMED" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CLIENT_CANCELLED" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MAX_TOKENS_CLAMPED" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="LOOP_ABORTED" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="IDX_AIBILLY_API_USAGE_RECORD_USERNAME_TIME" tableName="AIBILLY_API_USAGE_RECORD">
+            <column name="USERNAME"/>
+            <column name="REQUESTED_AT"/>
+        </createIndex>
+        <createIndex indexName="IDX_AIBILLY_API_USAGE_RECORD_TOKEN" tableName="AIBILLY_API_USAGE_RECORD">
+            <column name="TOKEN_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_AIBILLY_API_USAGE_RECORD_APP_TIME" tableName="AIBILLY_API_USAGE_RECORD">
+            <column name="APPLICATION_ID"/>
+            <column name="REQUESTED_AT"/>
+        </createIndex>
+        <createIndex indexName="IDX_AIBILLY_API_USAGE_RECORD_UPSTREAM_TIME" tableName="AIBILLY_API_USAGE_RECORD">
+            <column name="UPSTREAM_ID"/>
+            <column name="REQUESTED_AT"/>
+        </createIndex>
+        <addForeignKeyConstraint baseTableName="AIBILLY_API_USAGE_RECORD" baseColumnNames="UPSTREAM_ID"
+                                 constraintName="FK_AIBILLY_API_USAGE_RECORD_ON_UPSTREAM"
+                                 referencedTableName="AIBILLY_UPSTREAM_PROVIDER" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="AIBILLY_API_USAGE_RECORD" baseColumnNames="APPLICATION_ID"
+                                 constraintName="FK_AIBILLY_API_USAGE_RECORD_ON_APPLICATION"
+                                 referencedTableName="AIBILLY_BILLING_APPLICATION" referencedColumnNames="ID"/>
+        <createIndex indexName="IDX_AIBILLY_API_USAGE_RECORD_TIME" tableName="AIBILLY_API_USAGE_RECORD">
+            <column name="REQUESTED_AT"/>
+        </createIndex>
+        <addForeignKeyConstraint baseTableName="AIBILLY_API_USAGE_RECORD" baseColumnNames="TOKEN_ID"
+                                 constraintName="FK_AIBILLY_API_USAGE_RECORD_ON_TOKEN"
+                                 referencedTableName="AIBILLY_API_TOKEN" referencedColumnNames="ID"/>
+    </changeSet>
+
+    <changeSet id="aibilly-5" author="jmix-aibilly">
+        <createTable tableName="AIBILLY_API_QUOTA_OVERRIDE">
+            <column name="ID" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="USERNAME" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MONTHLY_TOKEN_QUOTA" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NOTE" type="varchar(500)"/>
+            <column name="CREATED_DATE" type="${offsetDateTime.type}"/>
+            <column name="LAST_MODIFIED_DATE" type="${offsetDateTime.type}"/>
+            <column name="LAST_MODIFIED_BY" type="varchar(255)"/>
+        </createTable>
+        <createIndex indexName="IDX_AIBILLY_API_QUOTA_OVERRIDE_USERNAME" tableName="AIBILLY_API_QUOTA_OVERRIDE" unique="true">
+            <column name="USERNAME"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="aibilly-6" author="jmix-aibilly">
+        <createTable tableName="AIBILLY_BILLING_MODEL_PRICE">
+            <column name="ID" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MODEL" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PROMPT_PRICE_PER_MILLION" type="decimal(19,6)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="COMPLETION_PRICE_PER_MILLION" type="decimal(19,6)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="IDX_AIBILLY_BILLING_MODEL_PRICE_MODEL" tableName="AIBILLY_BILLING_MODEL_PRICE" unique="true">
+            <column name="MODEL"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="aibilly-7" author="jmix-aibilly">
+        <createTable tableName="AIBILLY_UPSTREAM_ACCESS">
+            <column name="ID" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="USERNAME" type="varchar(255)"/>
+            <column name="APPLICATION_ID" type="${uuid.type}"/>
+            <column name="UPSTREAM_ID" type="${uuid.type}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ROUTE_ID" type="${uuid.type}"/>
+            <column name="DENIED" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="MONTHLY_TOKEN_QUOTA" type="bigint"/>
+            <column name="MONTHLY_COST_QUOTA" type="decimal(19,6)"/>
+            <column name="NOTE" type="varchar(500)"/>
+        </createTable>
+        <createIndex indexName="IDX_AIBILLY_UPSTREAM_ACCESS_USERNAME" tableName="AIBILLY_UPSTREAM_ACCESS">
+            <column name="USERNAME"/>
+        </createIndex>
+        <createIndex indexName="IDX_AIBILLY_UPSTREAM_ACCESS_APPLICATION" tableName="AIBILLY_UPSTREAM_ACCESS">
+            <column name="APPLICATION_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_AIBILLY_UPSTREAM_ACCESS_UPSTREAM" tableName="AIBILLY_UPSTREAM_ACCESS">
+            <column name="UPSTREAM_ID"/>
+        </createIndex>
+        <createIndex indexName="IDX_AIBILLY_UPSTREAM_ACCESS_ROUTE" tableName="AIBILLY_UPSTREAM_ACCESS">
+            <column name="ROUTE_ID"/>
+        </createIndex>
+        <addForeignKeyConstraint baseTableName="AIBILLY_UPSTREAM_ACCESS" baseColumnNames="APPLICATION_ID"
+                                 constraintName="FK_AIBILLY_UPSTREAM_ACCESS_ON_APPLICATION"
+                                 referencedTableName="AIBILLY_BILLING_APPLICATION" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="AIBILLY_UPSTREAM_ACCESS" baseColumnNames="UPSTREAM_ID"
+                                 constraintName="FK_AIBILLY_UPSTREAM_ACCESS_ON_UPSTREAM"
+                                 referencedTableName="AIBILLY_UPSTREAM_PROVIDER" referencedColumnNames="ID"/>
+        <addForeignKeyConstraint baseTableName="AIBILLY_UPSTREAM_ACCESS" baseColumnNames="ROUTE_ID"
+                                 constraintName="FK_AIBILLY_UPSTREAM_ACCESS_ON_ROUTE"
+                                 referencedTableName="AIBILLY_MODEL_ROUTE" referencedColumnNames="ID"/>
+        <createTable tableName="AIBILLY_CONTENT_FILTER_RULE">
+            <column name="ID" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CODE" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NAME" type="varchar(255)"/>
+            <column name="RULE_PATTERN" type="varchar(2000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="FILTER_ACTION" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="PLACEHOLDER" type="varchar(100)"/>
+            <column name="UPSTREAM_ID" type="${uuid.type}"/>
+            <column name="APPLY_TO_RESPONSE" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ACTIVE" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="IDX_AIBILLY_CONTENT_FILTER_RULE_CODE" tableName="AIBILLY_CONTENT_FILTER_RULE" unique="true">
+            <column name="CODE"/>
+        </createIndex>
+        <addForeignKeyConstraint baseTableName="AIBILLY_CONTENT_FILTER_RULE" baseColumnNames="UPSTREAM_ID"
+                                 constraintName="FK_AIBILLY_CONTENT_FILTER_RULE_ON_UPSTREAM"
+                                 referencedTableName="AIBILLY_UPSTREAM_PROVIDER" referencedColumnNames="ID"/>
+    </changeSet>
+
+    <!--
+      Prices + default quota (jmix-appsettings): a single global row (AppSettingsEntity: Integer
+      ID defaulting to 1, VERSION, TENANT_ID). Content columns nullable; defaults come from
+      @AppSettingsDefault* at load time, not from the schema.
+    -->
+    <changeSet id="aibilly-8" author="jmix-aibilly">
+        <createTable tableName="AIBILLY_BILLING_SETTINGS">
+            <column name="ID" type="int">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TENANT_ID" type="varchar(255)"/>
+            <column name="PROMPT_PRICE_PER_MILLION" type="decimal(19,6)"/>
+            <column name="COMPLETION_PRICE_PER_MILLION" type="decimal(19,6)"/>
+            <column name="CURRENCY" type="varchar(10)"/>
+            <column name="DEFAULT_MONTHLY_TOKEN_QUOTA" type="bigint"/>
+            <column name="MAX_OUTPUT_TOKENS" type="bigint"/>
+            <column name="LOOP_GUARD_ENABLED" type="boolean"/>
+            <column name="LOOP_GUARD_TAIL_CHARS" type="int"/>
+            <column name="LOOP_GUARD_MIN_REPEATS" type="int"/>
+            <column name="MAX_CONCURRENT_PER_SUBJECT" type="int"/>
+            <column name="MAX_CONCURRENT_PER_APPLICATION" type="int"/>
+            <column name="DEFAULT_APP_MONTHLY_TOKEN_QUOTA" type="bigint"/>
+            <column name="UPSTREAM_TIMEOUT_SECONDS" type="int"/>
+            <column name="INTERNAL_HOST_PATTERNS" type="varchar(2000)"/>
+            <column name="MAX_CONCURRENT_GLOBAL" type="int"/>
+        </createTable>
+        <createIndex indexName="IDX_AIBILLY_BILLING_SETTINGS_UK_TENANT_ID" tableName="AIBILLY_BILLING_SETTINGS" unique="true">
+            <column name="TENANT_ID"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Personal-token grants: one row per user and source (ADMIN | IDP). -->
+    <changeSet id="aibilly-9" author="jmix-aibilly">
+        <createTable tableName="AIBILLY_PERSONAL_TOKEN_GRANT">
+            <column name="ID" type="${uuid.type}">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="VERSION" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="USERNAME" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="SOURCE" type="varchar(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NOTE" type="varchar(500)"/>
+            <column name="CREATED_DATE" type="${offsetDateTime.type}"/>
+            <column name="CREATED_BY" type="varchar(255)"/>
+        </createTable>
+        <createIndex indexName="IDX_AIBILLY_PERSONAL_TOKEN_GRANT_USER_SOURCE" tableName="AIBILLY_PERSONAL_TOKEN_GRANT" unique="true">
+            <column name="USERNAME"/>
+            <column name="SOURCE"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

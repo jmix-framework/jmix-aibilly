@@ -1,0 +1,20 @@
+base {
+    archivesName = 'jmix-aibilly-starter'
+}
+
+description = 'Spring Boot starter of the jmix-aibilly add-on'
+
+jmix {
+    entitiesEnhancing {
+        enabled = false
+    }
+}
+
+dependencies {
+    api project(':jmix-aibilly')
+
+    implementation 'io.jmix.core:jmix-core'
+    implementation 'io.jmix.data:jmix-data'
+
+    implementation 'org.springframework.boot:spring-boot-autoconfigure'
+}

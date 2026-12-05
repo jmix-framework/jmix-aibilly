@@ -1,0 +1,79 @@
+/* jmix-aibilly views: the personal API cabinet (API tokens, API usage) and the administration
+   screens share one root class, `aibilly-view`. Only Vaadin base custom properties are used,
+   so the styles work with both the Lumo and the Aura themes. */
+
+.aibilly-view {
+    padding-bottom: var(--vaadin-padding-l);
+}
+
+.aibilly-view .aibilly-period-panel {
+    flex-wrap: wrap;
+}
+
+.aibilly-view .aibilly-summary {
+    flex-wrap: wrap;
+    gap: var(--vaadin-gap-m);
+}
+
+.aibilly-view .aibilly-tile {
+    flex: 1 1 10em;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--vaadin-padding-m);
+    border: 1px solid var(--vaadin-border-color-secondary);
+    border-radius: var(--vaadin-radius-l);
+}
+
+.aibilly-view .aibilly-tile-value {
+    font-size: var(--aura-font-size-l, 1.25rem);
+}
+
+.aibilly-view .aibilly-tile-caption,
+.aibilly-view .aibilly-hint,
+.aibilly-view .aibilly-connect-hint {
+    font-size: var(--aura-font-size-s, 0.875rem);
+    color: var(--vaadin-text-color-secondary);
+}
+
+.aibilly-view .aibilly-connect {
+    padding: var(--vaadin-padding-m);
+    border: 1px solid var(--vaadin-border-color-secondary);
+    border-radius: var(--vaadin-radius-l);
+    box-sizing: border-box;
+    gap: var(--vaadin-gap-xs);
+}
+
+.aibilly-view .aibilly-connect-title {
+    font-weight: 600;
+}
+
+/* The usage snippet: monospace, scrolls sideways inside its own box on a phone instead of
+   widening the page. */
+.aibilly-snippet {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--vaadin-padding-s) var(--vaadin-padding-m);
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: var(--aura-font-size-s, 0.875rem);
+    border-radius: var(--vaadin-radius-m);
+    background: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.06));
+    white-space: pre;
+}
+
+/* Disabled-API notice and the "shown only once" warning: a bordered box in the warning hue. */
+.aibilly-notice {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--vaadin-padding-s) var(--vaadin-padding-m);
+    border: 1px solid currentColor;
+    border-radius: var(--vaadin-radius-m);
+    color: light-dark(#8a5300, #f0b35b);
+}
+
+.aibilly-token-field input {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

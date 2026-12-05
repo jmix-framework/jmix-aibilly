@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- The test application's root changelog, as a host application would write it. -->
+    <include file="/io/jmix/data/liquibase/changelog.xml"/>
+    <include file="/io/jmix/aibilly/liquibase/changelog.xml"/>
+
+</databaseChangeLog>

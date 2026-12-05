@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://apiQuotaOverrideDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="apiQuotaOverrideDc" class="io.jmix.aibilly.entity.ApiQuotaOverride">
+            <fetchPlan extends="_base"/>
+            <loader id="apiQuotaOverrideDl"/>
+        </instance>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <layout>
+        <formLayout id="form" dataContainer="apiQuotaOverrideDc">
+            <textField id="usernameField" property="username"
+                       helperText="msg://apiQuotaOverrideDetailView.usernameHelper"/>
+            <textField id="monthlyTokenQuotaField" property="monthlyTokenQuota"
+                       helperText="msg://apiQuotaOverrideDetailView.quotaHelper"/>
+            <textArea id="noteField" property="note"/>
+        </formLayout>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

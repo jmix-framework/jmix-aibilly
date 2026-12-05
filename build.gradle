@@ -1,0 +1,100 @@
+buildscript {
+    repositories {
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath "io.jmix.gradle:jmix-gradle-plugin:3.1.0"
+    }
+}
+
+group = 'io.jmix.aibilly'
+version = '0.1.0'
+
+def projectUrl = 'https://github.com/jmix-framework/jmix-aibilly'
+
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'maven-publish'
+    apply plugin: 'io.jmix'
+
+    repositories {
+        maven {
+            url = 'https://nexus.jmix.io/repository/public'
+        }
+        mavenCentral()
+    }
+
+    jmix {
+        bomVersion = '3.1.0'
+        projectId = 'aibilly'
+    }
+
+    group = this.group
+    version = this.version
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+        withSourcesJar()
+        withJavadocJar()
+    }
+
+    tasks.withType(Javadoc).configureEach {
+        failOnError = false
+        options.encoding = 'UTF-8'
+        options.addStringOption('Xdoclint:none', '-quiet')
+    }
+
+    afterEvaluate {
+        publishing {
+            repositories {
+                maven {
+                    // A plain directory, later pushed to the gh-pages branch and served at
+                    // https://jmix-framework.github.io/jmix-aibilly/maven
+                    name = 'pages'
+                    url = "${rootDir}/build/pages-repo"
+                }
+            }
+            publications {
+                javaMaven(MavenPublication) {
+                    artifactId = project.base.archivesName.get()
+                    from components.java
+                    pom {
+                        name = project.base.archivesName.get()
+                        description = project.description
+                        url = projectUrl
+                        licenses {
+                            license {
+                                name = 'The Apache License, Version 2.0'
+                                url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+                            }
+                        }
+                        developers {
+                            developer {
+                                id = 'jmix-framework'
+                                name = 'Jmix Framework'
+                                url = 'https://github.com/jmix-framework'
+                            }
+                        }
+                        scm {
+                            connection = 'scm:git:https://github.com/jmix-framework/jmix-aibilly.git'
+                            developerConnection = 'scm:git:ssh://git@github.com/jmix-framework/jmix-aibilly.git'
+                            url = projectUrl
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // remove after https://youtrack.jetbrains.com/issue/IDEA-227215 is fixed
+    tasks.withType(GenerateModuleMetadata) {
+        enabled = false
+    }
+
+    project.tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs.add("-parameters")
+        options.encoding = 'UTF-8'
+    }
+}
