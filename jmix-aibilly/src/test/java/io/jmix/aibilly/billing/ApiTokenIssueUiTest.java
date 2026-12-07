@@ -8,6 +8,7 @@ import io.jmix.core.DataManager;
 import io.jmix.core.security.CurrentAuthentication;
 import io.jmix.core.security.SystemAuthenticator;
 import io.jmix.flowui.ViewNavigators;
+import com.vaadin.flow.component.Component;
 import io.jmix.flowui.kit.component.button.JmixButton;
 import io.jmix.flowui.testassist.FlowuiTestAssistConfiguration;
 import io.jmix.flowui.testassist.UiTest;
@@ -65,6 +66,9 @@ class ApiTokenIssueUiTest {
         viewNavigators.view(UiTestUtils.getCurrentView(), ApiTokenListView.class).navigate();
         JmixButton create = UiTestUtils.getComponent(UiTestUtils.getCurrentView(), "createTokenBtn");
         assertThat(create.isEnabled()).isFalse();
+        // the page says why, instead of a silently disabled button
+        Component notice = UiTestUtils.getComponent(UiTestUtils.getCurrentView(), "notEntitledNotice");
+        assertThat(notice.isVisible()).isTrue();
     }
 
     @Test
@@ -73,5 +77,7 @@ class ApiTokenIssueUiTest {
         viewNavigators.view(UiTestUtils.getCurrentView(), ApiTokenListView.class).navigate();
         JmixButton create = UiTestUtils.getComponent(UiTestUtils.getCurrentView(), "createTokenBtn");
         assertThat(create.isEnabled()).isTrue();
+        Component notice = UiTestUtils.getComponent(UiTestUtils.getCurrentView(), "notEntitledNotice");
+        assertThat(notice.isVisible()).isFalse();
     }
 }

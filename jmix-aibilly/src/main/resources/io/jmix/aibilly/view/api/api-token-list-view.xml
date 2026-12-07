@@ -14,6 +14,12 @@
     <layout classNames="aibilly-view">
         <span id="disabledNotice" classNames="aibilly-notice" visible="false"
               text="msg://apiTokenListView.disabled"/>
+        <hbox id="notEntitledNotice" classNames="aibilly-notice" visible="false" alignItems="BASELINE"
+              padding="false" width="100%">
+            <span text="msg://apiTokenListView.notEntitled"/>
+            <button id="openGrantsBtn" text="msg://apiTokenListView.openGrants" themeNames="tertiary-inline"
+                    visible="false"/>
+        </hbox>
         <vbox id="connectPanel" classNames="aibilly-connect" padding="false" spacing="false" width="100%">
             <span classNames="aibilly-connect-title" text="msg://apiTokenListView.connect.title"/>
             <span classNames="aibilly-connect-hint" text="msg://apiTokenListView.connect.hint"/>

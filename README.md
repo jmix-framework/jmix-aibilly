@@ -105,7 +105,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'io.jmix.aibilly:jmix-aibilly-starter:0.1.0'
+    implementation 'io.jmix.aibilly:jmix-aibilly-starter:0.1.1'
 }
 ```
 
@@ -211,7 +211,17 @@ A user is entitled while any grant exists:
 
 Tokens issued while entitled are kept when the grant goes and work again on a new grant.
 Application tokens do not need grants. An administrator does not get personal tokens through
-`aibilly-admin` or a blanket full-access role; they need a grant like everybody else.
+`aibilly-admin` or a blanket full-access role; they need a grant like everybody else. Until a
+user has one, the *API tokens* view says so next to the disabled *New token* button, and offers
+administrators a link to the screen where grants are given.
+
+### Deleting a user's data
+
+When the application deletes a user account, call
+`BillingUserDataService.deleteDataOwnedBy(username)` (in the same transaction, e.g. from an
+`EntityChangedEvent` listener on the user entity). It removes the user's usage records, personal
+tokens, upstream access rules, quota override and grants. Application tokens and application
+usage stay. It runs with the caller's permissions.
 
 ## Calling the proxy
 

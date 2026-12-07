@@ -279,16 +279,22 @@ final class ProxyExchange extends BaseSubscriber<ProxySignal> {
         if (!finished.compareAndSet(false, true)) {
             return;
         }
-        ctx.metrics().inFlight(ctx.upstream().code()).decrementAndGet();
-        ProxyConcurrencyLimiter.Permit permit = ctx.permit();
-        if (permit != null) {
-            permit.release();
-        }
         try {
             asyncContext.complete();
         } catch (RuntimeException e) {
             log.debug("Completing the async context of {} failed: {}", ctx.endpoint().path(), e.toString());
         }
+        try {
+            account();
+        } finally {
+            releaseSlot();
+        }
+    }
+
+    /**
+     * Metrics and the usage row of the finished request.
+     */
+    private void account() {
         UsageExtractor usage = extractor;
         UsageExtractor.Usage found;
         if (usage != null) {
@@ -328,6 +334,19 @@ final class ProxyExchange extends BaseSubscriber<ProxySignal> {
             } catch (RuntimeException e) {
                 log.warn("Budget tracking failed for upstream {}: {}", ctx.upstream().code(), e.toString());
             }
+        }
+    }
+
+    /**
+     * Frees the concurrency slot only once the request's usage row is written (the client already
+     * has its response): a request counts as in flight until it is fully accounted, so whoever
+     * waits for "nothing in flight" — a shutdown, a test — sees every usage row.
+     */
+    private void releaseSlot() {
+        ctx.metrics().inFlight(ctx.upstream().code()).decrementAndGet();
+        ProxyConcurrencyLimiter.Permit permit = ctx.permit();
+        if (permit != null) {
+            permit.release();
         }
     }
 

@@ -134,7 +134,7 @@ class BillingProxyIntegrationTest {
     @AfterEach
     void tearDown() {
         releaseStream.countDown();
-        await(() -> concurrencyLimiter.inFlight() == 0, 5000);
+        await(() -> concurrencyLimiter.inFlight() == 0, 15_000);
         data.cleanUp(alice, bob);
         systemAuthenticator.runWithSystem(() -> {
             BillingSettings settings = appSettings.load(BillingSettings.class);
@@ -705,6 +705,8 @@ class BillingProxyIntegrationTest {
     }
 
     private void removeGateway(io.jmix.aibilly.entity.UpstreamProvider provider) {
+        // a finished request holds its slot until its usage row is written: wait for that row
+        await(() -> concurrencyLimiter.inFlight() == 0, 15_000);
         systemAuthenticator.runWithSystem(() -> {
             for (Class<?> type : List.of(ApiUsageRecord.class, io.jmix.aibilly.entity.UpstreamAccess.class,
                     io.jmix.aibilly.entity.ModelRoute.class)) {

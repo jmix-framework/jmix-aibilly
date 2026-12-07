@@ -9,7 +9,12 @@ import com.vaadin.flow.data.renderer.Renderer;
 import com.vaadin.flow.router.Route;
 import io.jmix.aibilly.entity.ApiToken;
 import io.jmix.aibilly.service.ApiTokenService;
+import io.jmix.aibilly.security.BillingAdministrationContext;
 import io.jmix.aibilly.service.PersonalTokenAccessService;
+import io.jmix.aibilly.view.billing.BillingAdminView;
+import io.jmix.core.AccessManager;
+import io.jmix.flowui.ViewNavigators;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import io.jmix.flowui.view.DefaultMainViewParent;
 import io.jmix.core.LoadContext;
 import io.jmix.flowui.Dialogs;
@@ -60,6 +65,10 @@ public class ApiTokenListView extends StandardListView<ApiToken> {
     private ApiTokenIssueDialog issueDialog;
     @Autowired
     private PersonalTokenAccessService personalTokenAccessService;
+    @Autowired
+    private AccessManager accessManager;
+    @Autowired
+    private ViewNavigators viewNavigators;
 
     @ViewComponent
     private MessageBundle messageBundle;
@@ -75,6 +84,10 @@ public class ApiTokenListView extends StandardListView<ApiToken> {
     private Span disabledNotice;
     @ViewComponent
     private JmixButton createTokenBtn;
+    @ViewComponent
+    private HorizontalLayout notEntitledNotice;
+    @ViewComponent
+    private JmixButton openGrantsBtn;
 
     @Subscribe
     public void onInit(final InitEvent event) {
@@ -85,7 +98,23 @@ public class ApiTokenListView extends StandardListView<ApiToken> {
         disabledNotice.setVisible(!enabled);
         // the role opens this screen; issuing needs the grant itself (an administrator's blanket
         // grant opens the screen too, but is not a personal-token grant)
-        createTokenBtn.setEnabled(enabled && personalTokenAccessService.currentUserEntitled());
+        boolean entitled = personalTokenAccessService.currentUserEntitled();
+        createTokenBtn.setEnabled(enabled && entitled);
+        // without a grant the button alone gives no clue why it is off: say so, and offer an
+        // administrator the screen where grants are given
+        notEntitledNotice.setVisible(enabled && !entitled);
+        openGrantsBtn.setVisible(enabled && !entitled && canAdministerBilling());
+    }
+
+    @Subscribe("openGrantsBtn")
+    public void onOpenGrantsBtnClick(final ClickEvent<JmixButton> event) {
+        viewNavigators.view(this, BillingAdminView.class).navigate();
+    }
+
+    private boolean canAdministerBilling() {
+        BillingAdministrationContext context = new BillingAdministrationContext();
+        accessManager.applyRegisteredConstraints(context);
+        return context.isPermitted();
     }
 
     /**
